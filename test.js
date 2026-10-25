@@ -24,8 +24,9 @@ assert.deepStrictEqual(levels({ following: 300, followers: 500 }), []);
 // Under 200 followed accounts: no imbalance alert, only "no follower".
 assert.deepStrictEqual(levels({ following: 50, followers: 0 }), [2]);
 // Imbalance, orange then red.
-assert.deepStrictEqual(levels({ following: 600, followers: 150 }), [1]);
-assert.deepStrictEqual(levels({ following: 3000, followers: 150 }), [2]);
+assert.deepStrictEqual(levels({ following: 3000, followers: 150 }), []);
+assert.deepStrictEqual(levels({ following: 1000, followers: 10 }), [1]);
+assert.deepStrictEqual(levels({ following: 20000, followers: 10 }), [2]);
 // Few followers.
 assert.deepStrictEqual(levels({ following: 20, followers: 5 }), [1]);
 // Recent account: orange under 90 days, red under 30.

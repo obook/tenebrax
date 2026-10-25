@@ -19,7 +19,7 @@ const COLORS = [null, "rgb(214,98,0)", "rgb(244,33,46)"];
 // Following / followers, from MIN_FOLLOWING followed accounts: an account following
 // 50 people with 5 followers is not suspicious.
 const MIN_FOLLOWING = 200;
-const RATIO = [3, 10];
+const RATIO = [100, 1000];
 // Followers: alert below FEW_FOLLOWERS, red at zero.
 const FEW_FOLLOWERS = 10;
 // Account age in days: orange below 90, red below 30.

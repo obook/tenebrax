@@ -17,7 +17,7 @@ severe alert sets the color.
 |---|---|---|
 | Account age | under 90 days | under 30 days |
 | Followers | under 10 | none |
-| Following / followers, from 200 followed accounts | 3 or more | 10 or more |
+| Following / followers, from 200 followed accounts | 100 or more | 1,000 or more |
 | Protected posts | yes | |
 
 Thresholds are constants at the top of `src/content.js`.
