@@ -1,8 +1,9 @@
 // Counts are read from the API responses X already loads: no extra request.
 const counts = new Map();
-const compact = new Intl.NumberFormat("fr-FR", { notation: "compact" });
-const exact = new Intl.NumberFormat("fr-FR");
-const longDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+const compact = new Intl.NumberFormat("en-US", { notation: "compact" });
+const exact = new Intl.NumberFormat("en-US");
+const longDate = new Intl.DateTimeFormat("en-US", { dateStyle: "long" });
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // Lucide 0.460.0 paths (ISC, https://lucide.dev): user-check for following, users for
 // followers. The head circle is rewritten as two arcs so each icon fits in a single path.
@@ -38,7 +39,7 @@ const TARGETS = [
     spot: (el, handle) => [...el.querySelectorAll(`a[href="/${handle}"]`)].at(-1)?.parentElement,
   },
   // Profile page header: no link, so the displayed @handle is read. The badge text is
-  // left out, otherwise its digits stick to the @handle ("@A8236278" + "6,8 k").
+  // left out, otherwise its digits stick to the @handle ("@A8236278" + "6.8K").
   {
     selector: '[data-testid="UserName"]',
     handle: (el) => [...el.childNodes]
@@ -89,17 +90,17 @@ function alerts(c, now = Date.now()) {
   if (ratioLevel) {
     list.push([
       c.followers
-        ? `suit ${Math.round(ratio)} fois plus de comptes qu'il n'a d'abonnés`
-        : `suit ${compact.format(c.following)} comptes sans aucun abonné`,
+        ? `follows ${Math.round(ratio)} times more accounts than it has followers`
+        : `follows ${compact.format(c.following)} accounts with no followers`,
       ratioLevel,
     ]);
   }
-  if (c.followers === 0) list.push(["aucun abonné", 2]);
-  else if (c.followers < FEW_FOLLOWERS) list.push([`${c.followers} abonné(s) seulement`, 1]);
+  if (c.followers === 0) list.push(["no followers", 2]);
+  else if (c.followers < FEW_FOLLOWERS) list.push([`only ${plural(c.followers, "follower")}`, 1]);
   const days = Math.floor((now - c.created) / DAY_MS);
   const ageLevel = AGE_DAYS.filter((d) => days < d).length;
-  if (ageLevel) list.push([`compte créé il y a ${days} jour(s)`, ageLevel]);
-  if (c.isProtected) list.push(["protégés", 1, "compte protégé : posts visibles par ses seuls abonnés"]);
+  if (ageLevel) list.push([`account created ${plural(days, "day")} ago`, ageLevel]);
+  if (c.isProtected) list.push(["protected", 1, "protected account: posts visible to approved followers only"]);
   return list;
 }
 
@@ -107,13 +108,13 @@ function alerts(c, now = Date.now()) {
 function report(c, handle, now = Date.now()) {
   // Compact format: exact up to 999, in thousands above.
   const lines = [`@${handle} (https://x.com/${handle})`];
-  if (!Number.isNaN(c.created)) lines.push(`Créé le ${longDate.format(c.created)}`);
-  lines.push(`Abonnements : ${compact.format(c.following)}`, `Abonnés : ${compact.format(c.followers)}`);
-  if (c.posts !== undefined) lines.push(`Posts : ${compact.format(c.posts)}`);
+  if (!Number.isNaN(c.created)) lines.push(`Created ${longDate.format(c.created)}`);
+  lines.push(`Following: ${compact.format(c.following)}`, `Followers: ${compact.format(c.followers)}`);
+  if (c.posts !== undefined) lines.push(`Posts: ${compact.format(c.posts)}`);
   const found = alerts(c, now);
-  lines.push("", found.length ? "Anomalies :" : "Aucune anomalie détectée.");
+  lines.push("", found.length ? "Alerts:" : "No alerts.");
   for (const [text, level, detail] of found) {
-    lines.push(`- ${detail ?? text} (${level === 2 ? "alerte forte" : "alerte modérée"})`);
+    lines.push(`- ${detail ?? text} (${level === 2 ? "strong" : "moderate"})`);
   }
   return lines.join("\n");
 }
@@ -147,11 +148,11 @@ function badge(c, handle) {
     event.preventDefault();
     event.stopPropagation();
     navigator.clipboard.writeText(report(c, handle)).then(
-      () => toast(`Résumé de @${handle} copié`),
-      () => toast("Copie impossible"),
+      () => toast(`Summary of @${handle} copied`),
+      () => toast("Copy failed"),
     );
   });
-  const lines = [`${exact.format(c.following)} abonnements`, `${exact.format(c.followers)} abonnés`];
+  const lines = [`${exact.format(c.following)} following`, `${exact.format(c.followers)} followers`];
   if (c.posts !== undefined) lines.push(`${exact.format(c.posts)} posts`);
   const found = alerts(c);
   const level = Math.max(0, ...found.map(([, l]) => l));
@@ -161,7 +162,7 @@ function badge(c, handle) {
     span.append(icon(ALERT_ICON));
     lines.push("", ...found.map(([text]) => `⚠ ${text}`));
   }
-  lines.push("", "Clic : copier le résumé");
+  lines.push("", "Click to copy a summary");
   span.title = lines.join("\n");
   span.append(icon(FOLLOWING_ICON), compact.format(c.following), icon(FOLLOWERS_ICON), compact.format(c.followers));
   if (c.posts !== undefined) span.append(icon(POSTS_ICON), compact.format(c.posts));

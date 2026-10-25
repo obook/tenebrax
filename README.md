@@ -8,8 +8,6 @@ The badge appears in tweets, in followers and following lists and in the
 profile page header. Its tooltip gives the exact counts and the reasons for an
 alert. Clicking it copies a plain-text summary of the account to the clipboard.
 
-The badge, tooltip and copied summary are in French.
-
 ## Alerts
 
 A flagged badge turns orange or red and starts with a warning icon. The most

@@ -41,16 +41,19 @@ assert.deepStrictEqual(levels({ following: 6779, followers: 0 }), [2, 2]);
 // Copied summary: compact counts and plain-language alerts.
 const text = report({ following: 6779, followers: 0, posts: 999, created: old }, "A8236278", now);
 assert.match(text, /^@A8236278 \(https:\/\/x\.com\/A8236278\)$/m);
-assert.match(text, /^Créé le 1 janvier 2015$/m);
-assert.match(text, /^Abonnements : 6,8\sk$/m);
-assert.match(text, /^Abonnés : 0$/m);
-assert.match(text, /^Posts : 999$/m);
-assert.match(text, /^- suit 6,8\sk comptes sans aucun abonné \(alerte forte\)$/m);
-assert.match(text, /^- aucun abonné \(alerte forte\)$/m);
-assert.match(report({ following: 300, followers: 500, created: old }, "x", now), /Aucune anomalie détectée\./);
+assert.match(text, /^Created January 1, 2015$/m);
+assert.match(text, /^Following: 6\.8K$/m);
+assert.match(text, /^Followers: 0$/m);
+assert.match(text, /^Posts: 999$/m);
+assert.match(text, /^- follows 6\.8K accounts with no followers \(strong\)$/m);
+assert.match(text, /^- no followers \(strong\)$/m);
+assert.match(report({ following: 300, followers: 500, created: old }, "x", now), /No alerts\./);
 assert.match(
   report({ following: 300, followers: 500, created: old, isProtected: true }, "x", now),
-  /- compte protégé : posts visibles par ses seuls abonnés \(alerte modérée\)/,
+  /- protected account: posts visible to approved followers only \(moderate\)/,
 );
+// Singular and plural.
+assert.match(report({ following: 20, followers: 1, created: old }, "x", now), /- only 1 follower \(moderate\)/);
+assert.match(report({ following: 20, followers: 50, created: now - 2 * 86400000 }, "x", now), /- account created 2 days ago \(strong\)/);
 
 console.log("tests OK");
