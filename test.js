@@ -1,0 +1,56 @@
+// Checks the alert thresholds and the copied summary of src/content.js: node test.js
+const assert = require("node:assert");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+// content.js changes the page when it loads: it gets the bare minimum it needs.
+const context = {
+  XMLHttpRequest: function () {},
+  MutationObserver: class { observe() {} },
+  document: {},
+  window: {},
+  Intl,
+};
+vm.runInNewContext(fs.readFileSync(`${__dirname}/src/content.js`, "utf8"), context);
+const { alerts, report } = context;
+
+const now = Date.parse("2026-10-25T00:00:00Z");
+const old = Date.parse("2015-01-01T00:00:00Z");
+// Array.from: arrays created in the vm context have a different prototype from Node arrays.
+const levels = (c) => Array.from(alerts({ created: old, ...c }, now), ([, level]) => level);
+
+// Regular account: no alert.
+assert.deepStrictEqual(levels({ following: 300, followers: 500 }), []);
+// Under 200 followed accounts: no imbalance alert, only "no follower".
+assert.deepStrictEqual(levels({ following: 50, followers: 0 }), [2]);
+// Imbalance, orange then red.
+assert.deepStrictEqual(levels({ following: 600, followers: 150 }), [1]);
+assert.deepStrictEqual(levels({ following: 3000, followers: 150 }), [2]);
+// Few followers.
+assert.deepStrictEqual(levels({ following: 20, followers: 5 }), [1]);
+// Recent account: orange under 90 days, red under 30.
+assert.deepStrictEqual(levels({ following: 20, followers: 50, created: now - 60 * 86400000 }), [1]);
+assert.deepStrictEqual(levels({ following: 20, followers: 50, created: now - 10 * 86400000 }), [2]);
+// Missing date: no age alert.
+assert.deepStrictEqual(levels({ following: 20, followers: 50, created: NaN }), []);
+// Protected posts: orange.
+assert.deepStrictEqual(levels({ following: 300, followers: 500, isProtected: true }), [1]);
+// Real case @A8236278: 6,779 followed accounts, no follower.
+assert.deepStrictEqual(levels({ following: 6779, followers: 0 }), [2, 2]);
+
+// Copied summary: compact counts and plain-language alerts.
+const text = report({ following: 6779, followers: 0, posts: 999, created: old }, "A8236278", now);
+assert.match(text, /^@A8236278 \(https:\/\/x\.com\/A8236278\)$/m);
+assert.match(text, /^Créé le 1 janvier 2015$/m);
+assert.match(text, /^Abonnements : 6,8\sk$/m);
+assert.match(text, /^Abonnés : 0$/m);
+assert.match(text, /^Posts : 999$/m);
+assert.match(text, /^- suit 6,8\sk comptes sans aucun abonné \(alerte forte\)$/m);
+assert.match(text, /^- aucun abonné \(alerte forte\)$/m);
+assert.match(report({ following: 300, followers: 500, created: old }, "x", now), /Aucune anomalie détectée\./);
+assert.match(
+  report({ following: 300, followers: 500, created: old, isProtected: true }, "x", now),
+  /- compte protégé : posts visibles par ses seuls abonnés \(alerte modérée\)/,
+);
+
+console.log("tests OK");
