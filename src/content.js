@@ -154,6 +154,7 @@ function badge(c, handle) {
   });
   const lines = [`${exact.format(c.following)} following`, `${exact.format(c.followers)} followers`];
   if (c.posts !== undefined) lines.push(`${exact.format(c.posts)} posts`);
+  if (!Number.isNaN(c.created)) lines.push(`Created ${longDate.format(c.created)}`);
   const found = alerts(c);
   const level = Math.max(0, ...found.map(([, l]) => l));
   if (level) {
