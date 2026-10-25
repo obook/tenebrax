@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Tenebrax",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shows following, follower and post counts next to each profile name on x.com, and flags suspicious accounts.",
+  "icons": { "48": "icon.svg", "96": "icon.svg" },
   "browser_specific_settings": {
     "gecko": {
       "id": "tenebrax@obooklage",

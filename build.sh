@@ -22,6 +22,6 @@ mkdir -p "$DIST_DIR"
 echo "Building tenebrax v${VERSION}..."
 
 cd "$SRC_DIR"
-zip -FS "$OUTPUT" manifest.json content.js
+zip -FS "$OUTPUT" manifest.json content.js icon.svg
 
 echo "Done: $OUTPUT"

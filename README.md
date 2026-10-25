@@ -57,7 +57,7 @@ permanently once it is signed by addons.mozilla.org.
 
 Icons from [Lucide](https://lucide.dev) 0.460.0 (`user-check`, `users`,
 `message-square`, `triangle-alert`), ISC license. The paths are copied into
-`src/content.js`.
+`src/content.js` and `src/icon.svg`.
 
 ## License
 
