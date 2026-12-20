@@ -6,6 +6,11 @@
           "version": "0.1.2",
           "update_link": "https://github.com/obook/tenebrax/releases/download/v0.1.2/tenebrax-0.1.2-signed.xpi",
           "update_hash": "sha256:5b42e6a204e4f5052500ea1da8e689485d19d3a23d0e8998c4b14a6d2f8b6eff"
+        },
+        {
+          "version": "0.1.3",
+          "update_link": "https://github.com/obook/tenebrax/releases/download/v0.1.3/tenebrax-0.1.3-signed.xpi",
+          "update_hash": "sha256:ebf681db5ec6843b7f9c7b1146663b98200ada9c0307557df230811c23856c90"
         }
       ]
     }
