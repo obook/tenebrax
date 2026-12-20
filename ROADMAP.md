@@ -32,8 +32,11 @@ number.
 ## Maintenance
 
 - [ ] **R05.** Watch for X changes. The extension depends on:
-  - the `data-testid` values `User-Name` (tweets), `UserCell` (lists) and
-    `UserName` (profile header);
+  - the markup: `.x-middot-group` (tweets), `div:has(> span > h1)` (profile
+    header) and the `@handle` text in a leaf `span`. X dropped all
+    `data-testid` attributes in late 2026; the `UserCell` target (lists) is
+    left from the old markup and needs a new selector;
+  - `fetch` (GraphQL) and XHR responses on `/graphql/` and `/i/api/`;
   - the API fields `core.screen_name`, `relationship_counts`, `tweet_counts`,
     `core.created_at` and `privacy.protected`, with the older `legacy.*`
     fields as fallback.

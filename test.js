@@ -6,6 +6,7 @@ const vm = require("node:vm");
 // content.js changes the page when it loads: it gets the bare minimum it needs.
 const context = {
   XMLHttpRequest: function () {},
+  fetch() {},
   MutationObserver: class { observe() {} },
   document: {},
   window: {},

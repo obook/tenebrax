@@ -29,25 +29,25 @@ const DAY_MS = 86400000;
 // For each area: how to find it, how to read the account, where to put the badge.
 // The account must read the same on every pass, otherwise the badge flickers.
 const linkHandle = (el) => el.querySelector('a[href^="/"]')?.getAttribute("href").slice(1);
+// X no longer has data-testid attributes: the displayed @handle is read from the innermost
+// element whose whole text is "@handle". The badge text is never part of that element.
+const handleSpan = (el) =>
+  [...el.querySelectorAll("span")].find((s) => !s.firstElementChild && /^@\w+$/.test(s.textContent));
+const textHandle = (el) => handleSpan(el)?.textContent.slice(1);
 const TARGETS = [
-  // Name above a tweet.
-  { selector: '[data-testid="User-Name"]', handle: linkHandle, spot: (el) => el },
-  // Row in a followers or following list: next to the @handle, last link to the profile.
+  // Name above a post: avatar, name and @handle, then the date. The badge goes after the name block.
+  { selector: ".x-middot-group", handle: textHandle, spot: (el) => el.firstElementChild },
+  // Profile page header: the div holding the h1 (name) and the @handle line.
+  {
+    selector: "div:has(> span > h1)",
+    handle: textHandle,
+    spot: (el) => el,
+  },
+  // Row in a followers or following list (old markup, not checked on the new X).
   {
     selector: '[data-testid="UserCell"]',
     handle: linkHandle,
     spot: (el, handle) => [...el.querySelectorAll(`a[href="/${handle}"]`)].at(-1)?.parentElement,
-  },
-  // Profile page header: no link, so the displayed @handle is read. The badge text is
-  // left out, otherwise its digits stick to the @handle ("@A8236278" + "6.8K").
-  {
-    selector: '[data-testid="UserName"]',
-    handle: (el) => [...el.childNodes]
-      .filter((n) => n.dataset?.tenebrax === undefined)
-      .map((n) => n.textContent)
-      .join("")
-      .match(/@(\w+)/)?.[1],
-    spot: (el) => el,
   },
 ];
 
@@ -73,7 +73,7 @@ function icon(path) {
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
   svg.style.cssText =
-    "width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;" +
+    "display:inline-block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;" +
     "stroke-linejoin:round;vertical-align:-3px;margin:0 3px 0 8px;";
   const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
   shape.setAttribute("d", path);
@@ -208,10 +208,11 @@ function onApiData(data) {
   schedule();
 }
 
+const API = /\/(i\/api|graphql)\//;
 const originalSend = XMLHttpRequest.prototype.send;
 XMLHttpRequest.prototype.send = function (...args) {
   this.addEventListener("load", () => {
-    if (!this.responseURL.includes("/i/api/")) return;
+    if (!API.test(this.responseURL)) return;
     try {
       onApiData(this.responseType === "json" ? this.response : JSON.parse(this.responseText));
     } catch {}
@@ -219,6 +220,15 @@ XMLHttpRequest.prototype.send = function (...args) {
   return originalSend.apply(this, args);
 };
 
-// No fetch interception: X uses XHR for this data, and clone().json() would keep
-// streaming responses in memory forever.
+// X now loads profile and timeline data with fetch (GraphQL). Only those responses are
+// cloned: they are plain JSON, unlike streaming responses that clone() would keep in memory.
+const originalFetch = fetch;
+window.fetch = function (...args) {
+  const promise = originalFetch.apply(this, args);
+  promise.then((response) => {
+    if (API.test(response.url)) response.clone().json().then(onApiData, () => {});
+  }, () => {});
+  return promise;
+};
+
 observer.observe(document, { childList: true, subtree: true });
