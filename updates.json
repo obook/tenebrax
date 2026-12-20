@@ -1,0 +1,13 @@
+{
+  "addons": {
+    "tenebrax@obooklage": {
+      "updates": [
+        {
+          "version": "0.1.2",
+          "update_link": "https://github.com/obook/tenebrax/releases/download/v0.1.2/tenebrax-0.1.2-signed.xpi",
+          "update_hash": "sha256:5b42e6a204e4f5052500ea1da8e689485d19d3a23d0e8998c4b14a6d2f8b6eff"
+        }
+      ]
+    }
+  }
+}

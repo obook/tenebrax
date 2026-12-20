@@ -17,6 +17,9 @@ number.
 7. Once AMO has signed it, download the signed `.xpi` into `dist/`.
 8. Tag `v<version>`, push the tag, create the GitHub release and attach the
    signed `.xpi` as `tenebrax-<version>-signed.xpi`.
+9. Add the version to `updates.json` (link to the release asset, `sha256sum`
+   of the signed `.xpi` as `update_hash`), commit and push. Firefox reads the
+   file from `main`, so it only offers the update after this push.
 
 ## To check on x.com
 
@@ -45,8 +48,9 @@ number.
 
 ## Ideas
 
-- [ ] **R07.** Automatic updates of the signed extension through an
-  `update_url` in the manifest pointing to an `updates.json`, as in edepp.
+- [x] **R07.** Automatic updates of the signed extension: `update_url` in the
+  manifest points to `updates.json` on `main`, as in albert-correcteur. Only
+  versions from 0.1.3 on check it; 0.1.2 and older need a manual install.
 - [ ] **R08.** Options page to set the alert thresholds. The content script
   runs in the MAIN world and cannot read `browser.storage`: it would need a
   second content script in the isolated world to pass the settings, and the
